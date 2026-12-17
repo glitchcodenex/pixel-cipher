@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PIXEL//CIPHER — Image Hashing Laboratory</title>
+  <meta name="description" content="Generate SHA-256 fingerprints from your images. Verify integrity locally in your browser. Your images never leave your device.">
+  <meta name="theme-color" content="#090B0F">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="PIXEL//CIPHER — Image Hashing Laboratory">
+  <meta property="og:description" content="Every image leaves a fingerprint. Generate and verify SHA-256 image digests locally in your browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preload" href="./assets/fonts/space-grotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/jetbrains-mono-400-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+      <symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="icon-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+      <symbol id="icon-fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol>
+      <symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="icon-hash" viewBox="0 0 24 24"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></symbol>
+      <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="icon-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="container nav-shell">
+      <a class="brand" href="#dashboard" aria-label="PIXEL//CIPHER — back to dashboard">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="11" fill="#10141A" stroke="#2B3441"/>
+          <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#F5B942"/>
+          <rect x="27" y="7" width="6" height="6" rx="1.5" fill="#F4F1E8"/>
+          <rect x="7" y="27" width="6" height="6" rx="1.5" fill="#F4F1E8"/>
+          <rect x="27" y="27" width="6" height="6" rx="1.5" fill="#F5B942"/>
+          <path d="M16.5 25.5 20 14.5M23 25.5 26.5 14.5" stroke="#F5B942" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">PIXEL<span class="brand-slashes">//</span>CIPHER</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <a class="nav-link" href="#dashboard" data-nav="dashboard" aria-current="location">Dashboard</a>
+        <a class="nav-link" href="#laboratory" data-nav="laboratory">Hash Laboratory</a>
+        <a class="nav-link" href="#about" data-nav="about">About</a>
+      </nav>
+
+      <span class="system-status" title="All image processing happens in this browser tab">
+        <span class="status-dot" aria-hidden="true"></span>
+        LOCAL PROCESSING ACTIVE
+      </span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="dashboard" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-index">LAB / 01</span>
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span>SHA-256 image forensics</span>
+          </p>
+          <h1 id="hero-title">
+            <span class="hero-line">Every image</span>
+            <span class="hero-line">leaves a</span>
+            <span class="hero-line"><em>fingerprint<span class="hero-period">.</span></em></span>
+          </h1>
+          <p class="hero-lede">Generate cryptographic SHA-256 fingerprints from your images. Verify integrity. Explore digital identity.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#laboratory">
+              Open Hash Laboratory
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#about">
+              Read the science
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"></use></svg>
+            </a>
+          </div>
+          <ul class="hero-facts" aria-label="At a glance">
+            <li>
+              <span class="fact-value"><strong>256</strong>-bit digest</span>
+              <span class="fact-label">Fixed output length</span>
+            </li>
+            <li>
+              <span class="fact-value"><strong>64</strong> hex chars</span>
+              <span class="fact-label">Human-readable format</span>
+            </li>
+            <li>
+              <span class="fact-value"><strong>0</strong> bytes uploaded</span>
+              <span class="fact-label">Processed on this device</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="visual-tag"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>ONE-WAY FUNCTION</div>
+          <div class="visual-shell">
+            <div class="visual-chrome">
+              <span>Fig. 01 — input to digest</span>
+              <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+            <div class="visual-body">
+              <div class="visual-source">
+                <span class="micro-label">Source image</span>
+                <div class="mosaic-frame">
+                  <svg class="mosaic" viewBox="0 0 8 8" aria-hidden="true">
+                    <defs><rect id="px" width=".92" height=".92" rx=".08"/></defs>
+                    <g transform="translate(.04 .04)">
+                      <g class="px-s"><use href="#px" x="2" y="0"/><use href="#px" x="3" y="0"/><use href="#px" x="4" y="0"/><use href="#px" x="1" y="1"/><use href="#px" x="4" y="1"/><use href="#px" x="5" y="1"/><use href="#px" x="0" y="2"/><use href="#px" x="5" y="2"/><use href="#px" x="6" y="2"/><use href="#px" x="0" y="3"/><use href="#px" x="6" y="3"/><use href="#px" x="0" y="4"/><use href="#px" x="1" y="4"/><use href="#px" x="6" y="4"/><use href="#px" x="1" y="5"/><use href="#px" x="2" y="5"/><use href="#px" x="7" y="5"/><use href="#px" x="2" y="6"/><use href="#px" x="3" y="6"/><use href="#px" x="7" y="6"/><use href="#px" x="3" y="7"/><use href="#px" x="4" y="7"/><use href="#px" x="6" y="7"/></g>
+                      <g class="px-c"><use href="#px" x="2" y="1"/><use href="#px" x="3" y="1"/><use href="#px" x="1" y="2"/><use href="#px" x="4" y="2"/><use href="#px" x="1" y="3"/><use href="#px" x="5" y="3"/><use href="#px" x="2" y="4"/><use href="#px" x="5" y="4"/><use href="#px" x="3" y="5"/><use href="#px" x="6" y="5"/><use href="#px" x="4" y="6"/></g>
+                      <g class="px-a"><use href="#px" x="2" y="2"/><use href="#px" x="3" y="2"/><use href="#px" x="2" y="3"/><use href="#px" x="4" y="3"/><use href="#px" x="3" y="4"/><use href="#px" x="4" y="4"/><use href="#px" x="4" y="5"/><use href="#px" x="5" y="5"/><use href="#px" x="5" y="6"/><use href="#px" x="6" y="6"/></g>
+                      <g class="px-m"><use href="#px" x="3" y="3"/><use href="#px" x="5" y="7"/></g>
+                    </g>
+                  </svg>
+                  <span class="scan-beam" aria-hidden="true"></span>
+                </div>
+                <div class="source-meta"><span>IMG_0427.PNG</span><span>8 × 8</span></div>
+              </div>
+
+              <div class="visual-flow" aria-hidden="true">
+                <span class="flow-line"></span>
+                <span class="flow-arrow"></span>
+                <span class="flow-label">BYTES</span>
+              </div>
+
+              <div class="visual-digest">
+                <span class="micro-label">SHA-256 digest</span>
+                <div class="mini-hash" aria-hidden="true">
+                  <span><b>a3</b> f9 2c 81 0d 6e 5b 47</span>
+                  <span><b>d0</b> 9a 14 ce 6f 22 b8 35</span>
+                  <span><b>7c</b> 41 e2 09 ab 53 9d f0</span>
+                  <span><b>16</b> c8 64 3e b7 0a 5f d1</span>
+                </div>
+                <div class="digest-footer"><span>256 BIT</span><span>64 HEX</span></div>
+              </div>
+            </div>
+            <div class="visual-status">
+              <span><span class="pulse-dot" aria-hidden="true"></span>PROCESSING PIPELINE</span>
+              <span>ILLUSTRATIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="privacy-strip" role="note" aria-label="Privacy guarantee">
+          <p class="privacy-lead">
+            <svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg>
+            YOUR IMAGES NEVER LEAVE THIS DEVICE.
+          </p>
+          <ul class="privacy-points">
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Browser-side bytes</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Web Crypto digest</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Zero uploads</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section lab-section" id="laboratory" aria-labelledby="lab-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <span class="section-index">01 / Laboratory</span>
+            <h2 id="lab-title">Hash Laboratory</h2>
+          </div>
+          <p>Load an image, generate its SHA-256 fingerprint, then check it against a reference hash. Every byte is processed right here in your browser.</p>
+        </header>
+
+        <div class="lab-grid">
+          <article class="panel intake-panel reveal" aria-labelledby="intake-title" style="--reveal-delay: 60ms">
+            <header class="panel-head">
+              <div>
+                <span class="panel-kicker">STEP 01 — INTAKE</span>
+                <h3 id="intake-title">Image intake</h3>
+              </div>
+              <span class="panel-badge">SINGLE FILE</span>
+            </header>
+            <div class="panel-body" id="intakeBody">
+              <div class="mode-switch" role="tablist" aria-label="Hash input type">
+                <button class="mode-btn is-active" id="modeImageBtn" type="button" role="tab" aria-selected="true" aria-controls="imageMode">Image</button>
+                <button class="mode-btn" id="modeTextBtn" type="button" role="tab" aria-selected="false" aria-controls="textMode">Text</button>
+              </div>
+
+              <div id="imageMode">
+              <button class="dropzone" id="dropzone" type="button" aria-describedby="dropHelp">
+                <span class="dropzone-icon" aria-hidden="true"><svg class="icon"><use href="#icon-upload"></use></svg></span>
+                <span class="dropzone-title">Drop an image to begin</span>
+                <span class="dropzone-text">or <span class="dropzone-browse">browse your files</span></span>
+                <span class="format-row" aria-label="Supported formats">
+                  <span class="format-pill">PNG</span>
+                  <span class="format-pill">JPG</span>
+                  <span class="format-pill">JPEG</span>
+                  <span class="format-pill">WEBP</span>
+                  <span class="format-pill">GIF</span>
+                  <span class="format-pill">BMP</span>
+                </span>
+                <span class="dropzone-help" id="dropHelp">Supported formats above · Maximum file size 25 MB</span>
+              </button>
+              <input class="sr-only" type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/png,image/jpeg,image/webp,image/gif,image/bmp" tabindex="-1" aria-hidden="true">
+
+              <div class="file-preview" id="filePreview" hidden>
+                <div class="preview-frame" id="previewFrame">
+                  <img id="previewImage" alt="" draggable="false">
+                  <div class="preview-topline">
+                    <span class="preview-badge" id="formatBadge">PNG</span>
+                    <span class="preview-status" id="previewStatus"><span class="preview-status-dot" aria-hidden="true"></span><span id="previewStatusText">READY</span></span>
+                  </div>
+                </div>
+                <div class="preview-actions">
+                  <button class="text-btn" id="replaceBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>Replace image</button>
+                  <button class="text-btn text-btn--danger" id="removeBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>Remove</button>
+                </div>
+                <dl class="file-meta">
+                  <div class="meta-image meta-wide"><dt>Filename</dt><dd id="metaName">—</dd></div>
+                  <div class="meta-image"><dt>Format</dt><dd id="metaFormat">—</dd></div>
+                  <div class="meta-image"><dt>File size</dt><dd id="metaSize">—</dd></div>
+                  <div class="meta-image"><dt>Dimensions</dt><dd class="mono" id="metaDims">—</dd></div>
+                  <div class="meta-text" hidden><dt>Input length</dt><dd id="metaTextChars">—</dd></div>
+                  <div class="meta-text" hidden><dt>Byte length</dt><dd id="metaTextBytes">—</dd></div>
+                  <div class="meta-text" hidden><dt>Encoding</dt><dd>UTF-8</dd></div>
+                  <div><dt>Status</dt><dd class="status-text" id="metaStatus">Ready to hash</dd></div>
+                </dl>
+              </div>
+
+              <p class="upload-feedback" id="uploadFeedback" role="alert" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+                <span id="uploadFeedbackText"></span>
+              </p>
+
+              </div>
+
+              <div class="text-mode" id="textMode" hidden>
+                <div class="text-input-wrap">
+                  <label class="field-label" for="textInput">Text to hash</label>
+                  <textarea class="text-input" id="textInput" rows="6" spellcheck="false" placeholder="Type or paste any text to fingerprint…" aria-describedby="textHint"></textarea>
+                  <div class="text-meta">
+                    <span id="textCharCount">0 characters</span>
+                    <span id="textByteCount">0 bytes (UTF-8)</span>
+                  </div>
+                  <p class="text-hint" id="textHint">Hashes the exact UTF-8 bytes of your text. Nothing is uploaded.</p>
+                </div>
+              </div>
+
+              <div class="generate-wrap">
+                <button class="btn btn-primary btn-generate" id="generateBtn" type="button" disabled>
+                  <span class="btn-icon-default" aria-hidden="true"><svg class="icon"><use href="#icon-hash"></use></svg></span>
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span id="generateLabel">GENERATE SHA-256</span>
+                </button>
+                <p class="generate-note" id="generateNote">Hashes the original file bytes, not the resized preview. Nothing is uploaded.</p>
+              </div>
+
+              <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+                <svg class="icon"><use href="#icon-upload"></use></svg>
+                <span>Drop to load image</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel result-panel reveal" id="resultPanel" aria-labelledby="result-title" style="--reveal-delay: 120ms">
+            <header class="panel-head">
+              <div>
+                <span class="panel-kicker">STEP 02 — OUTPUT</span>
+                <h3 id="result-title">Fingerprint output</h3>
+              </div>
+              <span class="panel-badge" id="resultBadge">AWAITING INPUT</span>
+            </header>
+            <div class="panel-body result-body" id="resultBody">
+              <div class="result-empty" id="resultEmpty">
+                <div class="empty-orbit" aria-hidden="true">
+                  <span class="orbit-ring orbit-ring--outer"></span>
+                  <span class="orbit-ring orbit-ring--inner"></span>
+                  <span class="orbit-core"><svg class="icon"><use href="#icon-fingerprint"></use></svg></span>
+                </div>
+                <h4 id="resultEmptyTitle">No fingerprint yet</h4>
+                <p id="resultEmptyText">Load an image in the intake panel, then generate its SHA-256 digest. Your fingerprint will appear here.</p>
+                <div class="empty-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              </div>
+
+              <div class="result-loading" id="resultLoading" hidden aria-hidden="true">
+                <div class="loader-orbit">
+                  <span class="loader-ring"></span>
+                  <span class="loader-ring loader-ring--inner"></span>
+                  <span class="loader-core"><svg class="icon"><use href="#icon-hash"></use></svg></span>
+                </div>
+                <h4>Computing SHA-256 digest</h4>
+                <p>Reading the original file bytes locally. Nothing leaves this device.</p>
+                <div class="loading-hash"><span></span><span></span><span></span><span></span></div>
+              </div>
+
+              <div class="result-content" id="resultContent" hidden>
+                <div class="fingerprint-card">
+                  <div class="fingerprint-head">
+                    <div class="fingerprint-title">
+                      <span class="fingerprint-glyph" aria-hidden="true"><svg class="icon"><use href="#icon-fingerprint"></use></svg></span>
+                      <div class="fingerprint-heading">
+                        <span class="micro-label">SHA-256 / 256-BIT DIGEST</span>
+                        <h4>CRYPTOGRAPHIC FINGERPRINT</h4>
+                      </div>
+                    </div>
+                    <span class="digest-ready"><svg class="icon" aria-hidden="true"><use href="#icon-check-circle"></use></svg>DIGEST READY</span>
+                  </div>
+                  <div class="hash-display">
+                    <code class="hash-value" id="hashOutput" tabindex="0" aria-label="SHA-256 fingerprint"></code>
+                  </div>
+                  <div class="hash-caption">
+                    <span><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>Lowercase hexadecimal</span>
+                    <span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Original bytes</span>
+                  </div>
+                  <dl class="digest-meta">
+                    <div><dt>Algorithm</dt><dd>SHA-256</dd></div>
+                    <div><dt>Digest length</dt><dd>256 bits</dd></div>
+                    <div><dt>Output length</dt><dd>64 hex characters</dd></div>
+                    <div><dt>Processing time</dt><dd id="metaDuration">—</dd></div>
+                    <div class="meta-wide"><dt>Generated at</dt><dd id="metaTimestamp">—</dd></div>
+                  </dl>
+                </div>
+                <div class="result-source">
+                  <span>Source <strong id="resultSource">—</strong></span>
+                  <span class="mono" id="resultSourceMeta">—</span>
+                </div>
+                <div class="result-actions">
+                  <button class="btn btn-primary" id="copyHashBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg><span id="copyHashLabel">Copy hash</span></button>
+                  <button class="btn btn-secondary" id="downloadTxtBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>Download as TXT</button>
+                  <button class="btn btn-quiet" id="regenerateBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>Generate again</button>
+                  <button class="btn btn-quiet btn-quiet--danger" id="clearResultBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>Clear result</button>
+                </div>
+              </div>
+
+              <p class="sr-only" id="resultAnnouncer" aria-live="polite"></p>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel verify-panel reveal" id="verify" aria-labelledby="verify-title" style="--reveal-delay: 140ms">
+          <header class="verify-head">
+            <div>
+              <span class="section-index">02 / Integrity check</span>
+              <h3 id="verify-title">Does it match the reference?</h3>
+              <p>Generate a fingerprint from your image, paste the expected SHA-256 hash, and compare both values.</p>
+            </div>
+            <ol class="verify-steps" aria-label="Verification steps">
+              <li><span>01</span>Load image</li>
+              <li><span>02</span>Paste reference</li>
+              <li><span>03</span>Compare</li>
+            </ol>
+          </header>
+
+          <div class="verify-grid">
+            <div class="verify-form">
+              <div class="current-digest">
+                <div class="current-digest-top">
+                  <span class="micro-label">01 / Image fingerprint</span>
+                  <span class="current-hash-tag" id="verifyHashTag">NO DIGEST</span>
+                </div>
+                <code class="current-hash-value is-empty" id="verifyCurrentHash">Generate a fingerprint above to enable comparison.</code>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="expectedHash">02 / Expected SHA-256 hash</label>
+                <div class="hash-input-wrap">
+                  <input class="hash-input" id="expectedHash" name="expectedHash" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="Paste a 64-character SHA-256 hash" aria-describedby="hashHint hashError">
+                  <button class="input-clear" id="clearExpectedBtn" type="button" aria-label="Clear expected hash" hidden><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+                </div>
+                <div class="field-foot">
+                  <span class="field-hint" id="hashHint">64 hex characters. A–F equals a–f. Spaces are ignored.</span>
+                  <span class="hash-counter" id="hashCounter">0 / 64</span>
+                </div>
+                <p class="field-error" id="hashError" role="alert" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+                  <span id="hashErrorText"></span>
+                </p>
+              </div>
+
+              <div class="compare-wrap">
+                <button class="btn btn-primary btn-compare" id="compareBtn" type="button" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg>
+                  <span>Compare fingerprints</span>
+                </button>
+                <p class="compare-hint" id="compareHint">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+                  <span id="compareHintText">Generate an image fingerprint first to enable comparison.</span>
+                </p>
+              </div>
+
+              <p class="verify-disclaimer">
+                <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+                <span>A match shows only that the compared data has the same digest. It does not prove who created the image or that it is authentic.</span>
+              </p>
+            </div>
+
+            <div class="verify-result-wrap" id="verifyResult">
+              <div class="verify-empty" id="verifyEmpty">
+                <span class="verify-empty-icon" id="verifyEmptyIcon" aria-hidden="true"><svg class="icon"><use id="verifyEmptyIconUse" href="#icon-fingerprint"></use></svg></span>
+                <h4 id="verifyEmptyTitle">Awaiting comparison</h4>
+                <p id="verifyEmptyText">Load an image, generate its fingerprint, and paste a reference hash to check for a match.</p>
+              </div>
+
+              <div class="verify-state verify-state--match" id="verifyMatch" hidden>
+                <div class="verdict-head">
+                  <span class="verdict-icon" aria-hidden="true"><svg class="icon"><use href="#icon-check-circle"></use></svg></span>
+                  <div>
+                    <span class="verdict-kicker">RESULT / MATCH</span>
+                    <h4>Match confirmed.</h4>
+                    <p>Integrity verified. Both SHA-256 fingerprints are identical.</p>
+                  </div>
+                </div>
+                <div class="verdict-hashes">
+                  <div class="verdict-hash-row"><span class="micro-label">Image digest</span><code id="matchComputed"></code></div>
+                  <div class="verdict-hash-row"><span class="micro-label">Expected hash</span><code id="matchExpected"></code></div>
+                </div>
+                <div class="verdict-foot">
+                  <span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>0 of 64 characters differ</span>
+                  <span>Case-insensitive comparison</span>
+                </div>
+                <p class="verdict-note">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+                  <span>A matching digest confirms identical data in this comparison only. It does not establish authorship or authenticity.</span>
+                </p>
+              </div>
+
+              <div class="verify-state verify-state--mismatch" id="verifyMismatch" hidden>
+                <div class="verdict-head">
+                  <span class="verdict-icon" aria-hidden="true"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+                  <div>
+                    <span class="verdict-kicker">RESULT / MISMATCH</span>
+                    <h4>Fingerprints differ.</h4>
+                    <p>Fingerprint mismatch. The image data differs from the reference.</p>
+                  </div>
+                </div>
+                <div class="verdict-hashes">
+                  <div class="diff-row">
+                    <span class="micro-label">Image digest</span>
+                    <code class="diff-string" id="diffComputed"></code>
+                  </div>
+                  <div class="diff-row">
+                    <span class="micro-label">Expected hash</span>
+                    <code class="diff-string" id="diffExpected"></code>
+                  </div>
+                </div>
+                <div class="verdict-foot">
+                  <span><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg><span id="mismatchCount">0 of 64 characters differ</span></span>
+                  <span>SHA-256 / character by character</span>
+                </div>
+                <p class="verdict-note">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+                  <span>If you expected a match, check that you loaded the exact original file and pasted the right reference hash.</span>
+                </p>
+              </div>
+
+              <p class="sr-only" id="resultAnnouncer" aria-live="polite"></p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <span class="section-index">03 / Technical notes</span>
+            <h2 id="about-title">What a hash can — and cannot — tell you.</h2>
+          </div>
+          <p>SHA-256 is a simple idea with strict rules. Here is what it does, where it helps, and where its limits are.</p>
+        </header>
+
+        <div class="about-grid">
+          <div class="about-lead reveal">
+            <h3>What is SHA-256?</h3>
+            <p>SHA-256 is a cryptographic hash function. It transforms arbitrary input data into a fixed-length 256-bit digest, usually written as 64 hexadecimal characters.</p>
+            <p>The same bytes always produce the same digest. Change even one byte, and the output changes completely. That is why a fingerprint is useful for spotting change.</p>
+            <div class="formula" aria-label="Input bytes pass through SHA-256 to produce a 256-bit digest">
+              <span>INPUT BYTES</span>
+              <i class="formula-arrow" aria-hidden="true">→</i>
+              <span class="formula-accent">SHA-256</span>
+              <i class="formula-arrow" aria-hidden="true">→</i>
+              <span>256-BIT DIGEST</span>
+            </div>
+            <dl class="about-stats">
+              <div><dt>Digest size</dt><dd>256 bits</dd></div>
+              <div><dt>Written as</dt><dd>64 hex chars</dd></div>
+              <div><dt>Direction</dt><dd>One-way only</dd></div>
+            </dl>
+          </div>
+
+          <div class="use-block reveal" style="--reveal-delay: 80ms">
+            <h3 class="use-heading">Why use image hashing?</h3>
+            <div class="use-grid">
+              <article class="use-card">
+                <span class="use-icon" aria-hidden="true"><svg class="icon"><use href="#icon-shield-check"></use></svg></span>
+                <h4>File integrity verification</h4>
+                <p>Recompute a digest later and compare it with the original. Any change to the bytes changes the fingerprint.</p>
+              </article>
+              <article class="use-card">
+                <span class="use-icon" aria-hidden="true"><svg class="icon"><use href="#icon-copy"></use></svg></span>
+                <h4>Duplicate file identification</h4>
+                <p>Group copies by their digest. Files with identical bytes always produce the same value.</p>
+              </article>
+              <article class="use-card">
+                <span class="use-icon" aria-hidden="true"><svg class="icon"><use href="#icon-file-text"></use></svg></span>
+                <h4>Digital evidence workflows</h4>
+                <p>Record a fingerprint when a file is collected, then check that the file stayed unchanged.</p>
+              </article>
+              <article class="use-card">
+                <span class="use-icon" aria-hidden="true"><svg class="icon"><use href="#icon-activity"></use></svg></span>
+                <h4>Detecting image changes</h4>
+                <p>Edits, re-encoding, or altered metadata change the underlying bytes and, in turn, the hash.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="distinction-grid">
+          <article class="callout callout--amber reveal">
+            <span class="callout-icon" aria-hidden="true"><svg class="icon"><use href="#icon-image"></use></svg></span>
+            <div>
+              <span class="callout-kicker">Important distinction</span>
+              <h3>Same pixels, different bytes.</h3>
+              <p>Two visually identical images can have different hashes if their underlying file bytes differ. Re-saving a PNG, editing metadata, or changing compression can all change the digest — even when the picture looks the same. <strong>This tool hashes the file, not the way it looks.</strong></p>
+            </div>
+          </article>
+          <article class="callout callout--neutral reveal" style="--reveal-delay: 80ms">
+            <span class="callout-icon" aria-hidden="true"><svg class="icon"><use href="#icon-lock"></use></svg></span>
+            <div>
+              <span class="callout-kicker">Hash, not encryption</span>
+              <h3>One-way by design.</h3>
+              <p>SHA-256 is a hash function, not encryption. There is no key and no reverse operation. <strong>The original image cannot be recovered from its fingerprint.</strong> A hash helps you compare data, not hide or restore it.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#dashboard" aria-label="PIXEL//CIPHER — back to dashboard">
+            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="1" y="1" width="38" height="38" rx="11" fill="#10141A" stroke="#2B3441"/>
+              <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#F5B942"/>
+              <rect x="27" y="7" width="6" height="6" rx="1.5" fill="#F4F1E8"/>
+              <rect x="7" y="27" width="6" height="6" rx="1.5" fill="#F4F1E8"/>
+              <rect x="27" y="27" width="6" height="6" rx="1.5" fill="#F5B942"/>
+              <path d="M16.5 25.5 20 14.5M23 25.5 26.5 14.5" stroke="#F5B942" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span class="brand-text">PIXEL<span class="brand-slashes">//</span>CIPHER</span>
+          </a>
+          <p class="footer-tagline">Image in. Fingerprint out.</p>
+        </div>
+        <p class="footer-note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+          <span>Processed locally in your browser. No uploads, accounts, ads, or tracking. Your image is held in memory only and is cleared when you leave or reset the page.</span>
+        </p>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> PIXEL//CIPHER · Image Hashing Laboratory</span>
+        <span>SHA-256 / Web Crypto API / Local only</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toastRegion"></div>
+  <script src="./script.js" defer></script>
+</body>
+</html>
