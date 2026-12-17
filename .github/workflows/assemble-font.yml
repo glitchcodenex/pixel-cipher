@@ -1,6 +1,8 @@
 name: Assemble font
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   assemble:
     runs-on: ubuntu-latest
