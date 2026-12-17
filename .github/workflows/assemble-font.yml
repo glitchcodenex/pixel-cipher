@@ -1,0 +1,21 @@
+name: Assemble font
+on:
+  workflow_dispatch:
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble font from chunks
+        run: |
+          cat font_chunks/c0_0.txt font_chunks/c0_1.txt font_chunks/c0_2.txt font_chunks/c0_3.txt font_chunks/c1_0.txt font_chunks/c1_1.txt font_chunks/c1_2.txt font_chunks/c1_3.txt | tr -d '\n' | base64 -d > assets/fonts/jetbrains-mono-400-600.woff2
+          ls -l assets/fonts/jetbrains-mono-400-600.woff2
+      - name: Commit font
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add assets/fonts/jetbrains-mono-400-600.woff2
+          git commit -m "chore: assemble jetbrains-mono font from chunks" || echo "no changes"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
